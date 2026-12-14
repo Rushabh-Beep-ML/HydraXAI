@@ -1,68 +1,44 @@
+"""Spatial block CV with optional conservative square-block exclusion buffer.
+Coordinates must use a projected CRS with metre units. Buffer is block-based,
+not an exact Euclidean distance buffer and does not guarantee independence.
 """
-Project HydraXAI: Spatial Validation Engine
--------------------------------------------
-Implements Block K-Fold Cross-Validation to mitigate Spatial Autocorrelation 
-and prevent environmental data leakage in high-altitude catchments.
-"""
-
+from __future__ import annotations
 import numpy as np
-import pandas as pd
-from sklearn.model_selection import KFold
-import logging
+from sklearn.model_selection import StratifiedGroupKFold
 
-# Configure basic logging for terminal telemetry
-logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
+def spatial_group_ids(x, y, block_size: float):
+    x=np.asarray(x,dtype=float); y=np.asarray(y,dtype=float)
+    if x.ndim!=1 or y.ndim!=1 or x.shape!=y.shape or x.size==0:
+        raise ValueError("x and y must be non-empty 1D arrays of equal length.")
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Coordinates must be finite.")
+    if not np.isfinite(block_size) or block_size<=0:
+        raise ValueError("block_size must be finite and positive.")
+    bx=np.floor(x/block_size).astype('int64'); by=np.floor(y/block_size).astype('int64')
+    return np.array([f"{a}_{b}" for a,b in zip(bx,by)],dtype=object)
 
-class SpatialBlockSplitter:
-    def __init__(self, n_splits=5, grid_size=(10, 10)):
-        self.n_splits = n_splits
-        self.grid_size = grid_size
-        
-    def generate_blocks(self, coords_x, coords_y):
-        x_bins = np.linspace(coords_x.min(), coords_x.max(), self.grid_size[0] + 1)
-        y_bins = np.linspace(coords_y.min(), coords_y.max(), self.grid_size[1] + 1)
-        
-        block_x = np.digitize(coords_x, x_bins)
-        block_y = np.digitize(coords_y, y_bins)
-        
-        block_ids = block_x + (block_y * self.grid_size[0])
-        return block_ids
-        
-    def split(self, df, x_col='lon', y_col='lat'):
-        logging.info(f"Initializing Spatial Block K-Fold (Grid: {self.grid_size[0]}x{self.grid_size[1]})")
-        
-        block_ids = self.generate_blocks(df[x_col], df[y_col])
-        unique_blocks = np.unique(block_ids)
-        
-        kf = KFold(n_splits=self.n_splits, shuffle=True, random_state=42)
-        
-        for fold, (train_block_idx, test_block_idx) in enumerate(kf.split(unique_blocks)):
-            train_blocks = unique_blocks[train_block_idx]
-            test_blocks = unique_blocks[test_block_idx]
-            
-            train_idx = df.index[np.isin(block_ids, train_blocks)]
-            test_idx = df.index[np.isin(block_ids, test_blocks)]
-            
-            yield fold, train_idx, test_idx
-
-
-if __name__ == "__main__":
-    logging.info("Generating Mock Himalayan Coordinate Data (11,400 observations)...")
-    
-    np.random.seed(42)
-    mock_data = pd.DataFrame({
-        'id': np.arange(11400),
-        'lon': np.random.uniform(75.0, 81.0, 11400),
-        'lat': np.random.uniform(28.0, 33.0, 11400),
-        'feature_slope': np.random.uniform(0, 45, 11400),
-        'target_hazard': np.random.randint(0, 2, 11400)
-    })
-    
-    splitter = SpatialBlockSplitter(n_splits=5, grid_size=(10, 10))
-    
-    logging.info("Executing Spatial Cross-Validation Loop...")
-    for fold, train_idx, test_idx in splitter.split(mock_data):
-        logging.info(f"Fold {fold + 1}/5:")
-        logging.info(f"  -> Train points: {len(train_idx)} | Test points: {len(test_idx)}")
-        
-    logging.info("[SUCCESS] Spatial validation engine verified. Block containment strict. No spatial leakage detected.")
+def spatial_splits(df,x_col="longitude_or_x",y_col="latitude_or_y",target_col="flood_event",
+                   n_splits=5,block_size=5000.0,random_state=42,buffer_distance=0.0):
+    if n_splits<2: raise ValueError("n_splits must be at least 2.")
+    if not np.isfinite(buffer_distance) or buffer_distance<0:
+        raise ValueError("buffer_distance must be finite and non-negative.")
+    missing=sorted({x_col,y_col,target_col}-set(df.columns))
+    if missing: raise ValueError(f"Missing spatial-validation columns: {missing}")
+    x=df[x_col].to_numpy(dtype=float); y=df[y_col].to_numpy(dtype=float); labels=df[target_col].to_numpy()
+    if not np.isfinite(x).all() or not np.isfinite(y).all(): raise ValueError("Coordinates must be finite.")
+    if np.unique(labels).size!=2: raise ValueError("Exactly two target classes are required.")
+    groups=spatial_group_ids(x,y,block_size)
+    bx=np.floor(x/block_size).astype('int64'); by=np.floor(y/block_size).astype('int64')
+    cells=int(np.ceil(buffer_distance/block_size))
+    splitter=StratifiedGroupKFold(n_splits=n_splits,shuffle=True,random_state=random_state)
+    for fold,(train_idx,test_idx) in enumerate(splitter.split(df,labels,groups),start=1):
+        test_blocks=set(zip(bx[test_idx],by[test_idx]))
+        if cells:
+            keep=np.array([not any(abs(int(bx[i])-tx)<=cells and abs(int(by[i])-ty)<=cells
+                                   for tx,ty in test_blocks) for i in train_idx])
+            train_idx=train_idx[keep]
+        if train_idx.size==0 or test_idx.size==0: raise ValueError(f"Fold {fold} empty after buffering.")
+        if np.unique(labels[train_idx]).size<2 or np.unique(labels[test_idx]).size<2:
+            raise ValueError(f"Fold {fold} contains one class after buffering; revise block size, buffer, or folds.")
+        if set(groups[train_idx]) & set(groups[test_idx]): raise RuntimeError("Spatial group overlap detected.")
+        yield fold,train_idx,test_idx

@@ -1,63 +1,51 @@
-"""
-Project HydraXAI: Explainable AI (XAI) Module
-Implements TreeSHAP to explain LightGBM predictions for disaster risk.
-"""
-
-import os
-import numpy as np
+"""Explain a trained HydraXAI LightGBM model using real labelled input rows."""
+from __future__ import annotations
+import argparse
+from pathlib import Path
 import pandas as pd
 import lightgbm as lgb
 import shap
 import matplotlib.pyplot as plt
-import logging
 
-logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
+FEATURES = ["slope_rad", "twi", "snow_cover", "precipitation"]
 
-def load_data():
-    """Uses the same resilient fallback architecture as the evaluation module."""
-    data_path = "../../data/processed/himalayan_features_final.csv"
-    if os.path.exists(data_path):
-        return pd.read_csv(data_path)
-    else:
-        logging.info("Using structural proxy data for XAI pipeline verification...")
-        np.random.seed(42)
-        return pd.DataFrame({
-            'slope_degrees': np.random.uniform(0, 60, 11400),
-            'topographic_wetness': np.random.uniform(2, 15, 11400),
-            'snow_cover_pct': np.random.uniform(0, 100, 11400),
-            'precipitation_mm': np.random.uniform(0, 300, 11400),
-            'target_hazard': np.random.randint(0, 2, 11400)
-        })
 
-def generate_shap_explanations():
-    # 1. Load Data
-    df = load_data()
-    features = ['slope_degrees', 'topographic_wetness', 'snow_cover_pct', 'precipitation_mm']
-    X = df[features]
-    y = df['target_hazard']
-    
-    # 2. Train Explainer Model
-    logging.info("Training Global LightGBM Explainer Model...")
-    model = lgb.LGBMClassifier(max_depth=4, learning_rate=0.05, random_state=42)
-    model.fit(X, y)
-    
-    # 3. Calculate SHAP Values
-    logging.info("Initializing TreeSHAP Engine...")
+def explain(data_path: Path, model_path: Path, output_dir: Path, sample_size: int = 2000):
+    if not data_path.exists() or not model_path.exists():
+        raise FileNotFoundError("Both empirical training table and trained model are required. No synthetic fallback is permitted.")
+    df = pd.read_csv(data_path)
+    missing = sorted(set(FEATURES) - set(df.columns))
+    if missing:
+        raise ValueError(f"Missing SHAP features: {missing}")
+    X = df[FEATURES].dropna()
+    if X.empty:
+        raise ValueError("No complete rows available for SHAP.")
+    if len(X) > sample_size:
+        X = X.sample(sample_size, random_state=42)
+    model = lgb.Booster(model_file=str(model_path))
     explainer = shap.TreeExplainer(model)
-    shap_values = explainer.shap_values(X)
-    
-    # 4. Generate Visualization
-    logging.info("Generating SHAP Summary Plot...")
-    os.makedirs("../../publication", exist_ok=True)
-    
-    plt.figure(figsize=(10, 6))
-    shap_to_plot = shap_values[1] if isinstance(shap_values, list) else shap_values
-    shap.summary_plot(shap_to_plot, X, show=False)
-    
-    save_path = "../../publication/shap_feature_importance.png"
+    values = explainer.shap_values(X)
+    if isinstance(values, list):
+        values = values[-1]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    plt.figure()
+    shap.summary_plot(values, X, show=False)
     plt.tight_layout()
-    plt.savefig(save_path, dpi=300, bbox_inches='tight')
-    logging.info(f"SUCCESS: High-resolution SHAP plot saved to {save_path}")
+    plt.savefig(output_dir / "shap_summary.png", dpi=300, bbox_inches="tight")
+    plt.close()
+    importance = pd.DataFrame({"feature": FEATURES, "mean_abs_shap": abs(values).mean(axis=0)})
+    importance.sort_values("mean_abs_shap", ascending=False).to_csv(output_dir / "shap_global_importance.csv", index=False)
+    print("SHAP outputs saved to", output_dir.resolve())
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data", type=Path, default=Path("data/processed/fused/training_table.csv"))
+    p.add_argument("--model", type=Path, default=Path("experiments/outputs/hydraxai_lightgbm.txt"))
+    p.add_argument("--output-dir", type=Path, default=Path("experiments/outputs/xai"))
+    p.add_argument("--sample-size", type=int, default=2000)
+    a = p.parse_args()
+    explain(a.data, a.model, a.output_dir, a.sample_size)
 
 if __name__ == "__main__":
-    generate_shap_explanations()
+    main()
