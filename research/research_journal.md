@@ -83,3 +83,6 @@
 - **Root Cause:** `cop30_kullu_manali_raw.tif` has zero `0.0` or negative pixels (`eq0=0, lt0=0`); the `0.0 m` pixels in `kullu_manali_dem_32644.tif` (7.31%) and `kullu_manali_dem_32643.tif` (17.50%) were reprojection/nodata zero-fill artifacts.
 - **Masked DEM:** Staged `data/raw/kullu_manali_dem_32643_masked.tif` (`<= 0` masked to `NaN`; 82.5% valid; median `3566.65 m`, max `6418.07 m`).
 - **Outlet & Proxy QA:** All 58 HydroBASINS Level 12 pour points fall in DEM bounds and on valid non-zero pixels (`outlets_outside_or_masked=[]`). Wrote `outputs/basin_proxy_qa/kullu_voronoi_basin_proxy_PROVISIONAL.geojson` (Euclidean Voronoi outlet proxy only—NOT true HydroBASINS Level 12 polygons).
+### HydroBASINS Level 12 Polygon Swap & Terrain QA (2026-12-29)
+- **Boundary:** Clipped `hybas_as_lev12_v1c.shp` to `76.9°E–77.6°E, 31.6°N–32.6°N` (`data/raw/kullu_catchment_hydrobasins.geojson`); archived provisional bbox placeholder as `kullu_catchment_bbox_placeholder.geojson.bak`.
+- **QA:** Re-ran `experiments/src/terrain_qa.py` on `data/raw/kullu_manali_dem_32643_masked.tif` (`EPSG:32643`) with clipped HydroBASINS polygons; re-verified `check_phase3_gate.py` and `pytest`.
