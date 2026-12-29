@@ -86,3 +86,8 @@
 ### HydroBASINS Level 12 Polygon Swap & Terrain QA (2026-12-29)
 - **Boundary:** Clipped `hybas_as_lev12_v1c.shp` to `76.9°E–77.6°E, 31.6°N–32.6°N` (`data/raw/kullu_catchment_hydrobasins.geojson`); archived provisional bbox placeholder as `kullu_catchment_bbox_placeholder.geojson.bak`.
 - **QA:** Re-ran `experiments/src/terrain_qa.py` on `data/raw/kullu_manali_dem_32643_masked.tif` (`EPSG:32643`) with clipped HydroBASINS polygons; re-verified `check_phase3_gate.py` and `pytest`.
+### Manual Phase 3 QA & Label Sidecar Sign-Off (2026-12-29)
+- **Commit Anchored:** `main` @ `d4e3915`
+- **Terrain QA Audit:** Verified `outputs/terrain_qa/` (`dem_qa.json`, `elevation_m`, `slope_deg`, `aspect_deg`, `valid_coverage`). Noted that `dem_qa.json` reflects the unmasked `kullu_manali_dem_32643.tif` (`elevation_min_m=0.0`, `elevation_max_m=6417.041`, `valid_pixels=8143185`, hydrology unconditioned); `kullu_manali_dem_32643_masked.tif` (`<= 0 m` masked to `NaN`) and clipped HydroBASINS Level 12 polygons remain the reference inputs for downstream derivatives.
+- **Label Sidecar Audit:** Verified `data/raw/kullu_flood_labels_mcdwd.hdf` (11,240,253 bytes) and `data/raw/kullu_flood_labels_mcdwd.provenance.md` (522 bytes); retained strictly as gate/audit evidence rather than verified binary pixel ground truth.
+- **Gate Status:** Manual audit complete; `scripts/check_phase3_gate.py` passes and no supervised classification or SHAP claims are authorized from this checkpoint.

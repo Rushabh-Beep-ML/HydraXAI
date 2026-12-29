@@ -1,0 +1,9 @@
+# Zenodo / External Record Errata & Version Pointer
+
+- **Current Reference State:** `main` @ `d4e3915` (`https://github.com/Rushabh-Beep-ML/HydraXAI`)
+- **Superseded Prototype Notice:** Earlier prototype artifacts (including synthetic tabular rows, proxy spatial-CV metrics, and unverified classification/SHAP claims archived under `archive/prototype/`) are withdrawn from empirical use.
+- **Active Scope & Caveats:**
+  - Study area: Kullu–Manali (`76.9°E–77.6°E`, `31.6°N–32.6°N`) aligned to `EPSG:32643`; `outputs/terrain_qa/dem_qa.json` reflects the unmasked `kullu_manali_dem_32643.tif` (`0.0 m` min), while `kullu_manali_dem_32643_masked.tif` (`<= 0 m` masked to `NaN`) is the conditioned reference.
+  - Boundaries: Clipped HydroBASINS Level 12 polygons; Voronoi outlet proxies in `outputs/basin_proxy_qa/` (58 pour points) are provisional QA aids only.
+  - Labels: `MCDWD_L3` (`kullu_flood_labels_mcdwd.hdf` + provenance sidecar) serves as Phase 3 gate/provenance evidence, not verified binary ground truth.
+  - Cohorts: Reporting remains bounded to pre-registered `ALL_24`, `FF_ONLY`, and `FF_NO_U` summaries.
