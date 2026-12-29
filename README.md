@@ -1,4 +1,7 @@
 # HydraXAI
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25765557.svg)](https://doi.org/10.5281/zenodo.25765557)
+
 ## Explainable Geospatial Machine Learning for Flood-Susceptibility Research in Kullu and Manali, Himachal Pradesh
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22982296.svg)](https://doi.org/10.5281/zenodo.22982296)

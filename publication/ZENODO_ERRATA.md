@@ -7,3 +7,4 @@
   - Boundaries: Clipped HydroBASINS Level 12 polygons; Voronoi outlet proxies in `outputs/basin_proxy_qa/` (58 pour points) are provisional QA aids only.
   - Labels: `MCDWD_L3` (`kullu_flood_labels_mcdwd.hdf` + provenance sidecar) serves as Phase 3 gate/provenance evidence, not verified binary ground truth.
   - Cohorts: Reporting remains bounded to pre-registered `ALL_24`, `FF_ONLY`, and `FF_NO_U` summaries.
+- **Archived Release DOI (`v0.3.0-phase3-qa`):** `10.5281/zenodo.25765557` (https://doi.org/10.5281/zenodo.25765557)
