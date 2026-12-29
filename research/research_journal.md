@@ -79,3 +79,7 @@
 - **CRS Alignment:** Reprojected DEM to `data/raw/kullu_manali_dem_32643.tif` (`EPSG:32643`) to match `terrain_qa.py` hardcoded analysis CRS.
 - **QA Metrics:** `boundary_area_km2=7328.8665`, `valid_pixels=8143185`, `nodata_percent_inside=0.0`, `elevation_min_m=0.0`, `elevation_max_m=6417.041`, hydrology unconditioned.
 - **Pour Points:** Extracted `hybas_pour_lev12_v1_shp.zip` (58 outlet points in AOI for reference); polygon boundary remains provisional bbox until Asia Level 12 polygons are clipped.
+### DEM Zero-Fill Audit & Voronoi Outlet QA (2026-12-29)
+- **Root Cause:** `cop30_kullu_manali_raw.tif` has zero `0.0` or negative pixels (`eq0=0, lt0=0`); the `0.0 m` pixels in `kullu_manali_dem_32644.tif` (7.31%) and `kullu_manali_dem_32643.tif` (17.50%) were reprojection/nodata zero-fill artifacts.
+- **Masked DEM:** Staged `data/raw/kullu_manali_dem_32643_masked.tif` (`<= 0` masked to `NaN`; 82.5% valid; median `3566.65 m`, max `6418.07 m`).
+- **Outlet & Proxy QA:** All 58 HydroBASINS Level 12 pour points fall in DEM bounds and on valid non-zero pixels (`outlets_outside_or_masked=[]`). Wrote `outputs/basin_proxy_qa/kullu_voronoi_basin_proxy_PROVISIONAL.geojson` (Euclidean Voronoi outlet proxy only—NOT true HydroBASINS Level 12 polygons).
