@@ -75,3 +75,7 @@
 - **Boundary:** Provisional bounding-box GeoJSON staged at `data/raw/kullu_catchment.geojson` (placeholder; swap for clipped HydroBASINS before basin-true claims).
 - **Labels / Gate:** Staged `data/raw/kullu_flood_labels_mcdwd.hdf` (`MCDWD_L3.A2023190.h25v05.061.2025278232336.hdf`, 11,240,253 bytes) with `data/raw/kullu_flood_labels_mcdwd.provenance.md`. `scripts/check_phase3_gate.py` reports `READY` and `pytest` passes (`9 passed`).
 - **Open Caveats:** Reconcile `terrain_qa.py` reporting `EPSG:32643` vs. `EPSG:32644`; treat MODIS `MCDWD_L3` as gate/audit evidence rather than verified pixel-level ground truth for binary classification; confirm Earthdata token rotation/revocation.
+### Terrain QA Re-Run on EPSG:32643 DEM (2026-12-29)
+- **CRS Alignment:** Reprojected DEM to `data/raw/kullu_manali_dem_32643.tif` (`EPSG:32643`) to match `terrain_qa.py` hardcoded analysis CRS.
+- **QA Metrics:** `boundary_area_km2=7328.8665`, `valid_pixels=8143185`, `nodata_percent_inside=0.0`, `elevation_min_m=0.0`, `elevation_max_m=6417.041`, hydrology unconditioned.
+- **Pour Points:** Extracted `hybas_pour_lev12_v1_shp.zip` (58 outlet points in AOI for reference); polygon boundary remains provisional bbox until Asia Level 12 polygons are clipped.
