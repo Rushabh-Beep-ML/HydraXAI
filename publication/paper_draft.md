@@ -24,3 +24,8 @@ Because there are no observed negative labels and CHIRPS cells (~0.05°, ~5 km) 
 Phase 3 LightGBM training, spatial-CV benchmarking, and TreeSHAP attribution remain locked until:
 1. Verified Kullu–Manali catchment boundaries and Copernicus DEM GLO-30 tiles (`EPSG:32644`) pass `experiments/src/terrain_qa.py`.
 2. An independent, auditable flood-event or inundation ground-truth label set is registered and verified.
+## Data Readiness, CRS Alignment & Scope Caveats (Phase 3 Checkpoint)
+- **DEM & CRS:** Copernicus GLO-30 inputs are aligned to `EPSG:32643` (`kullu_manali_dem_32643_masked.tif`) to match `terrain_qa.py`. Bilinear reprojection zero-fill artifacts (`<= 0 m`) are masked to `NaN` prior to any derivative terrain or TWI analysis.
+- **Catchment Boundaries & Outlets:** Basin-level claims are gated on clipped HydroBASINS Level 12 polygons; where a provisional bounding box or Euclidean Voronoi outlet proxy (derived from 58 Level 12 pour points) is used, it is reported strictly as a QA/proxy artifact.
+- **Flood Labels (`MCDWD_L3`):** The staged `h25v05` (DOY 190, 2023) granule serves as gate and provenance evidence rather than pixel-level binary ground truth.
+- **Pre-Analysis Cohorts:** Comparative reporting remains bounded to the pre-registered `ALL_24`, `FF_ONLY`, and `FF_NO_U` specifications.
