@@ -1,7 +1,7 @@
 # HydraXAI (Kullu–Manali): Rainfall Anomaly Audit and Fail-Closed Readiness Report
 
 **Status:** Pre-Phase-3 audit draft (no supervised flood-prediction, AUC/F1, or SHAP hazard claims).  
-**Repository State:** `main` @ `44b6c1d` (post-PR #2 merge; see `research/integrity_report.md`, `research/label_feasibility.md`, and `research/preanalysis_spec.md`).
+**Repository State:** `main` @ `f477c37` (post-Phase-3 gate staging, CRS alignment, DEM zero-fill masking, and HydroBASINS Level 12 swap).
 
 ## 1. Scope and Integrity Posture
 Earlier prototype artifacts—including a synthetic 11,400-row table, proxy spatial-CV metrics, and unverified classification/SHAP claims—have been archived under `archive/prototype/` and withdrawn from empirical use. Active empirical scope is restricted to the **Kullu (14) and Manali (10)** subdistricts of Himachal Pradesh.
@@ -20,9 +20,9 @@ Because there are no observed negative labels and CHIRPS cells (~0.05°, ~5 km) 
 | `antecedent_15d` | +24.76 | 71.15 | +10.83 | 63.33 |
 | `antecedent_30d` | +7.71 | 58.39 | +2.31 | 54.83 |
 
-## 4. Fail-Closed Phase 3 Gate (`BLOCKED`)
+## 4. Fail-Closed Phase 3 Gate (`READY` for manual QA & label audit)
 Phase 3 LightGBM training, spatial-CV benchmarking, and TreeSHAP attribution remain locked until:
-1. Verified Kullu–Manali catchment boundaries and Copernicus DEM GLO-30 tiles (`EPSG:32644`) pass `experiments/src/terrain_qa.py`.
+1. Verified Kullu–Manali catchment boundaries and Copernicus DEM GLO-30 tiles aligned to `EPSG:32643` (`kullu_manali_dem_32643_masked.tif`) pass `experiments/src/terrain_qa.py`.
 2. An independent, auditable flood-event or inundation ground-truth label set is registered and verified.
 ## Data Readiness, CRS Alignment & Scope Caveats (Phase 3 Checkpoint)
 - **DEM & CRS:** Copernicus GLO-30 inputs are aligned to `EPSG:32643` (`kullu_manali_dem_32643_masked.tif`) to match `terrain_qa.py`. Bilinear reprojection zero-fill artifacts (`<= 0 m`) are masked to `NaN` prior to any derivative terrain or TWI analysis.
