@@ -1,9 +1,9 @@
-﻿# HydraXAI
-## Explainable Geospatial Machine Learning for Flood-Susceptibility Research in Selected Western Himalayan Catchments
+# HydraXAI
+## Explainable Geospatial Machine Learning for Flood-Susceptibility Research in Kullu and Manali, Himachal Pradesh
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22982296.svg)](https://doi.org/10.5281/zenodo.22982296)
 
-HydraXAI is an ongoing research-software prototype for preparing geospatial predictors, evaluating spatially grouped machine-learning models, and explaining model outputs. Its intended study area is selected catchments in Uttarakhand and Himachal Pradesh within the Western Himalaya.
+HydraXAI is an ongoing research-software prototype for preparing geospatial predictors, evaluating spatially grouped machine-learning models, and explaining model outputs. Its intended study area is the Kullu and Manali subdistricts of Himachal Pradesh.
 
 The current repository snapshot does **not** contain independently sourced flood-event or flood-inundation labels. Consequently, it does not yet establish empirical flood-prediction or flood-susceptibility performance.
 
@@ -21,7 +21,7 @@ The current implementation provides data-ingestion, raster-alignment, feature-fu
 
 ## Intended study scope
 
-The current working direction is selected catchments in Uttarakhand and Himachal Pradesh, within the Western Himalaya.
+The current working direction is the Kullu and Manali subdistricts of Himachal Pradesh (an administrative area, not a catchment).
 
 The former rectangular coordinate bounds are not a verified catchment boundary and must not be described as coverage of the entire Indian Himalayan Region. Define the final catchment polygons, analysis period and appropriate projected CRS before processing data.
 
@@ -38,6 +38,16 @@ No independent flood-reference dataset was supplied with the audited project arc
 - **Explainability:** TreeSHAP workflow for explaining a trained LightGBM model. SHAP values describe model attribution, not causal hydrological mechanisms or physical validity.
 
 These are implementation capabilities, not evidence of validated flood prediction.
+
+## Rainfall extraction
+
+```powershell
+python experiments/src/extract_chirps.py --events data/raw/events_exact_date.csv
+```
+
+Input columns: `event_id,date,latitude,longitude`. Outputs and a QA report go to `data/processed/chirps_v3/`.
+Exit code 2 means some samples are missing. Tested on local synthetic rasters only, not yet on the remote archive.
+See `research/label_feasibility.md` and `publication/paper_draft.md`.
 
 ## Installation
 

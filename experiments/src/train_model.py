@@ -34,7 +34,7 @@ def run(data_path: Path, output_dir: Path, n_splits: int, block_size: float, buf
     if not np.isfinite(df[FEATURES + [XCOL, YCOL]].to_numpy(dtype=float)).all():
         raise ValueError("Non-finite predictor/coordinate values found.")
     params = dict(objective="binary", n_estimators=400, learning_rate=0.04, num_leaves=15,
-                  max_depth=5, min_child_samples=30, subsample=0.8, colsample_bytree=0.8,
+                  max_depth=5, min_child_samples=30, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                   reg_lambda=1.0, class_weight="balanced", random_state=42, n_jobs=-1, verbosity=-1)
     output_dir.mkdir(parents=True, exist_ok=True)
     records, models = [], []

@@ -2,7 +2,7 @@
 
 ## Study scope
 
-Working scope: selected catchments in Uttarakhand and Himachal Pradesh, within the Western Himalaya. Final catchment polygons, time window and projected CRS remain to be specified. The former 75.50–81.50°E, 28.50–33.50°N rectangle is not a catchment inventory and does not represent the entire Indian Himalayan Region.
+Working scope: the Kullu and Manali subdistricts of Himachal Pradesh. Analysis CRS: EPSG:32643. The boundary is administrative, not hydrological. The former 75.50–81.50°E, 28.50–33.50°N rectangle is not a catchment inventory and does not represent the entire Indian Himalayan Region.
 
 ## Predictor table schema
 
