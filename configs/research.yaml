@@ -1,0 +1,9 @@
+# Edit paths to your local files. Raw inputs are only read.
+events: data/raw/events_exact_date.csv      # event_id,date,latitude,longitude
+manifest: null                              # CSV with event_id,date (optional)
+dem_tiles:
+  - data/raw/dem/N31_E077.tif
+  - data/raw/dem/N32_E077.tif
+boundary: data/raw/boundary/kullu_manali.geojson
+boundary_crs: "EPSG:7755"                   # CRS of the coordinates inside the GeoJSON
+output_dir: data/processed

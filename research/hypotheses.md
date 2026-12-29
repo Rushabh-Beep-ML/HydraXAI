@@ -1,3 +1,5 @@
+> **Scope update (29 December 2026):** the current study area is the Kullu and Manali subdistricts of Himachal Pradesh. Wider-region, data-source and status statements below are historical where they differ. Current plan: `research/label_feasibility.md`.
+
 # Research Hypotheses: HydraXAI
 
 **Primary Research Question:** Can multi-source geospatial data fusion, combined with SHAP-based interpretability, improve the robustness and physical grounding of regional flood risk predictions compared to traditional black-box models?

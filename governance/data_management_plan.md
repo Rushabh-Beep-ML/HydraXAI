@@ -1,3 +1,5 @@
+> **Scope update (29 December 2026):** the current study area is the Kullu and Manali subdistricts of Himachal Pradesh. Wider-region, data-source and status statements below are historical where they differ. Current plan: `research/label_feasibility.md`.
+
 # HydraXAI: Data Management Plan (DMP)
 
 ## 1. Spatial Boundaries & Coordinate Reference Systems (CRS)

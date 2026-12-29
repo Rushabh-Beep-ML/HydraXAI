@@ -14,3 +14,7 @@ __pycache__/
 # Local IDE Cache Profiles
 .vscode/
 .DS_Store
+# Local outputs
+experiments/outputs/
+results/
+.pytest_cache/
