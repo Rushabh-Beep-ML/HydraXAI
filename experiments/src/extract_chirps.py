@@ -6,6 +6,7 @@ Daily COGs are read remotely (HTTP range requests); nothing is downloaded in ful
 """
 from __future__ import annotations
 import argparse, hashlib, json, logging, time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -16,7 +17,7 @@ from rasterio.windows import Window
 BASE_URL = "https://data.source.coop/wfp/chirps-rnl-daily"
 NODATA = -9999.0
 MAX_LAG = 30
-WINDOWS = (3, 7, 14, 30)  # antecedent days, excluding the event day
+WINDOWS = (3, 7, 15, 30)  # antecedent days, excluding the event day
 log = logging.getLogger("chirps")
 
 
@@ -58,33 +59,37 @@ def sample_day(path: str, points: pd.DataFrame) -> list[tuple]:
     return out
 
 
-def extract(events: pd.DataFrame, base: str, retries: int = 4, backoff: float = 2.0):
+def extract(events: pd.DataFrame, base: str, retries: int = 4, backoff: float = 2.0,
+            workers: int = 1):
     req = pd.DataFrame(
         [(e.event_id, e.date, lag, e.date - pd.Timedelta(days=lag), e.latitude, e.longitude)
          for e in events.itertuples() for lag in range(MAX_LAG + 1)],
         columns=["event_id", "event_date", "lag_days", "date", "latitude", "longitude"])
     rows, errors = [], {}
     groups = req.groupby("date")
-    for i, (day, pts) in enumerate(groups, 1):
+    def read(item):
+        day, pts = item
         path = cog_path(base, day)
-        result = None
+        error = None
         for attempt in range(1, retries + 1):
             try:
-                result = sample_day(path, pts)
-                break
+                with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT="60"):
+                    return day, pts, sample_day(path, pts), None
             except rasterio.errors.RasterioIOError as exc:
-                errors[f"{day:%Y-%m-%d}"] = str(exc)
+                error = str(exc)
                 log.warning("%s attempt %d/%d failed: %s", f"{day:%F}", attempt, retries, exc)
                 if attempt < retries:
                     time.sleep(backoff ** attempt)
-        if result is None:
-            result = [(np.nan, "read_failed", -1, -1)] * len(pts)
-        else:
-            errors.pop(f"{day:%Y-%m-%d}", None)
-        for p, (v, status, r, c) in zip(pts.itertuples(), result):
-            rows.append((p.event_id, p.event_date, p.date, p.lag_days, v, status, r, c))
-        if i % 25 == 0 or i == len(groups):
-            log.info("%d/%d dates processed", i, len(groups))
+        return day, pts, [(np.nan, "read_failed", -1, -1)] * len(pts), error
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, (day, pts, result, error) in enumerate(pool.map(read, groups), 1):
+            if error:
+                errors[f"{day:%Y-%m-%d}"] = error
+            for p, (v, status, r, c) in zip(pts.itertuples(), result):
+                rows.append((p.event_id, p.event_date, p.date, p.lag_days, v, status, r, c))
+            if i % 100 == 0 or i == len(groups):
+                log.info("%d/%d dates processed", i, len(groups))
     samples = pd.DataFrame(rows, columns=["event_id", "event_date", "date", "lag_days",
                                           "rain_mm", "status", "cell_row", "cell_col"])
     return samples.sort_values(["event_id", "lag_days"]).reset_index(drop=True), errors
@@ -103,27 +108,41 @@ def features(samples: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def check_manifest(samples: pd.DataFrame, path: Path) -> dict:
+    m = pd.read_csv(path, dtype={"event_id": str})
+    if not {"event_id", "date"} <= set(m.columns):
+        raise ValueError(f"Manifest needs event_id and date columns; found {list(m.columns)}")
+    want = set(zip(m.event_id, pd.to_datetime(m.date).dt.strftime("%Y-%m-%d")))
+    got = set(zip(samples.event_id, samples.date.dt.strftime("%Y-%m-%d")))
+    return {"manifest_records": len(m), "requested": len(got), "only_in_manifest": len(want - got),
+            "only_requested": len(got - want), "match": want == got}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--events", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, default=Path("data/processed/chirps_v3"))
     p.add_argument("--base", default=BASE_URL, help="Archive URL or local mirror")
     p.add_argument("--retries", type=int, default=4)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--manifest", type=Path, help="CSV with event_id and date columns to verify requests against")
     p.add_argument("--overwrite", action="store_true")
     a = p.parse_args()
     if a.retries < 1:
         p.error("--retries must be at least 1")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    samples_csv = a.out_dir / "event_daily_samples.csv"
+    samples_csv = a.out_dir / "HydraXAI_CHIRPS_event_daily_samples.csv"
     if samples_csv.exists() and not a.overwrite:
         p.error(f"{samples_csv} exists; use --overwrite or another --out-dir")
     events = load_events(a.events)
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT="60"):
-        samples, errors = extract(events, a.base, a.retries)
+    samples, errors = extract(events, a.base, a.retries, workers=a.workers)
     a.out_dir.mkdir(parents=True, exist_ok=True)
     samples.to_csv(samples_csv, index=False)
-    features(samples).to_csv(a.out_dir / "event_rainfall_features.csv", index=False)
-    complete = bool((samples.status == "ok").all())
+    features(samples).to_csv(a.out_dir / "HydraXAI_CHIRPS_event_rainfall_features.csv", index=False)
+    samples[samples.status != "ok"][["event_id", "date", "lag_days", "status"]].to_csv(
+        a.out_dir / "missing_dates.csv", index=False)
+    manifest_check = check_manifest(samples, a.manifest) if a.manifest else None
+    complete = bool((samples.status == "ok").all()) and (manifest_check is None or manifest_check["match"])
     qa = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": a.base, "product": "CHIRPS v3 daily RNL", "doi": "10.15780/G2JQ0P",
@@ -132,9 +151,9 @@ def main():
         "n_unique_dates": int(samples.date.nunique()),
         "status_counts": samples.status.value_counts().to_dict(),
         "n_distinct_cells": int(samples[samples.cell_row >= 0][["cell_row", "cell_col"]].drop_duplicates().shape[0]),
-        "failed_dates": errors, "complete": complete,
+        "failed_dates": errors, "manifest_check": manifest_check, "complete": complete,
     }
-    (a.out_dir / "qa_report.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
+    (a.out_dir / "QA_report.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
     log.info("complete=%s status=%s", complete, qa["status_counts"])
     raise SystemExit(0 if complete else 2)
 

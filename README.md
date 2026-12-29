@@ -39,15 +39,17 @@ No independent flood-reference dataset was supplied with the audited project arc
 
 These are implementation capabilities, not evidence of validated flood prediction.
 
-## Rainfall extraction
+## Current workflow
 
 ```powershell
-python experiments/src/extract_chirps.py --events data/raw/events_exact_date.csv
+pip install -r requirements.txt
+python -m hydraxai.inventory "$HOME\Downloads" "$HOME\Documents" .\data
+# edit configs/research.yaml to point at the files found
+python -m hydraxai.pipeline --config configs/research.yaml
 ```
 
-Input columns: `event_id,date,latitude,longitude`. Outputs and a QA report go to `data/processed/chirps_v3/`.
-Exit code 2 means some samples are missing. Tested on local synthetic rasters only, not yet on the remote archive.
-See `research/label_feasibility.md` and `publication/paper_draft.md`.
+Stages: terrain QA, CHIRPS extraction, rainfall anomaly against 1991-2020 (the last makes thousands of remote reads).
+Missing inputs are reported as skipped. Tested on synthetic data only.
 
 ## Installation
 

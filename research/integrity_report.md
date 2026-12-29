@@ -16,3 +16,11 @@ Software mechanics pass tests on synthetic fixtures. Nothing empirical.
 
 ## Check outside this branch
 The Zenodo record (10.5281/zenodo.22982296) may include the unsupported paper; its files were not checked.
+
+## Phase 2 (29 December 2026)
+- Added: file inventory, anomaly analysis, DEM terrain QA, single pipeline command; antecedent window changed 14 to 15 days.
+- Literature matrix replaced; the three earlier titles did not turn up in searches.
+- Not run on real data: no local datasets available in the working environment and data hosts unreachable.
+- Not compared: the author's `run_hydraxai_chirps_extraction.py` (not available).
+- Open: confirm the 24 events fall inside Kullu/Manali subdistricts; confirm CHIRPS licence (CHC states a public-domain
+  waiver, project notes say CC-BY-4.0); DEM flow conditioning not implemented; event/terrain comparison tables not implemented.

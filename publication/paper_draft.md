@@ -1,45 +1,65 @@
-# HydraXAI: a reproducible geospatial workflow for studying historical floods in Kullu and Manali, Himachal Pradesh
+# HydraXAI: was rainfall unusual before recorded floods in Kullu and Manali?
 
-**Rushabh Sunil Ahire** · Working draft · No empirical results yet
+**Rushabh Sunil Ahire** · Working draft, 29 December 2026 · **No empirical results yet**
 
-## Abstract
-This draft describes a planned study relating dated historical flood reports in the Kullu and Manali subdistricts to
-antecedent rainfall and terrain. No results are reported.
+## 1. Abstract
+We propose ranking rainfall before dated flood reports against the same location and season in other years. Results are pending.
 
-## 1. Introduction
-Historical flood inventories in mountain regions record where floods were reported, not where they did not occur.
-This limits supervised susceptibility modelling. The study asks: was rainfall before dated flood events unusual for
-the same location and season?
+## 2. Introduction
+A historical inventory records where floods were reported, not where none occurred. This study therefore asks an
+event-centred question rather than training a flood/non-flood classifier. It measures association, not cause or probability.
 
-## 2. Related work
-To be written from sources read and verified by the author.
+## 3. Literature review
+HiFlo-DAT compiles 128 flood events at 59 locations in Kullu District for 1846–2020 from English-language documents
+(Johnson et al., 2025). CHIRPS version 3 combines a climatology, thermal infrared satellite data and station observations
+(Climate Hazards Center, 2026). A non-peer-reviewed preprint maps flash-flood susceptibility across Himachal Pradesh with
+SAR-derived positives, sampled absences and a graph network (Sharma and Sharma, 2026). HydraXAI should not claim to be the
+first machine-learning flood study of the region. Further review of rainfall-threshold and event-attribution work is pending.
 
-## 3. Study area
-Kullu and Manali subdistricts, about 3,561 km² (official subdistrict boundary; area attribute discrepancy unresolved).
-This is an administrative unit, not a hydrological catchment.
+## 4. Study area
+Kullu and Manali subdistricts, about 3,561 km² (area attribute discrepancy unresolved); an administrative unit, not a catchment.
 
-## 4. Data
-- HiFlo-DAT: 128 events; 24 exact-date events from 2000–2020 in the prepared subset. Version and citation to be added.
-- Copernicus GLO-30 DEM, tiles N31/E077 and N32/E077.
-- CHIRPS v3 daily RNL (0.05 degrees, mm/day), doi:10.15780/G2JQ0P, CC-BY-4.0.
+## 5. Datasets
+HiFlo-DAT (a prepared subset of 24 exact-date events, 2000–2020); Copernicus GLO-30 DEM (N31/E077, N32/E077);
+CHIRPS v3 daily RNL, 0.05°, doi:10.15780/G2JQ0P. Licence terms to be confirmed for the copy used.
 
-## 5. Methods (planned)
-Event day and antecedent 3, 7, 14 and 30-day totals are sampled per event; incomplete windows stay missing. Totals will
-be ranked against the same location and calendar window in other years, grouping events that share a storm.
-Daily RNL values are disaggregated from pentadal totals and do not represent storm intensity.
-DEM processing (analysis CRS EPSG:32643) requires renewed quality assurance before use.
+## 6. Data preprocessing
+Events must be checked to lie inside the two subdistricts, since HiFlo-DAT covers the whole district. Rainfall is sampled
+at the cell containing each point; missing values stay missing. The DEM is mosaicked and bilinearly reprojected to
+EPSG:32643 at 30 m.
 
-## 6. Results
-None yet.
+## 7. Methodology
+For each event: totals for the event day and the 3, 7, 15 and 30 preceding days. Reference windows end within ±7 days of
+the same month-day in 1991–2020, excluding the event year. The percentile is the mid-rank share of reference windows below
+the observed total; anomaly is observed minus reference mean. At least 20 complete years are required.
+Reference windows overlap, so they are not independent samples.
 
-## 7. Model development and explainability
-Not undertaken: see `research/label_feasibility.md`.
+## 8. Rainfall-event analysis
+Pending. Events sharing a storm or cell will be grouped before any summary. No Kullu–Manali comparison until counts are known.
 
-## 8. Limitations
-Incomplete and uneven reporting; positional uncertainty; coarse rainfall; small sample; association is not causation.
+## 9. Terrain analysis
+Pending: elevation, slope and aspect at event sites with positional category. No flow routing until the DEM is conditioned.
 
-## 9. Conclusion
-To follow results.
+## 10. Statistical or machine-learning methodology
+Descriptive percentiles only; no classifier (see `research/label_feasibility.md`).
 
-## References
-To be completed after verification.
+## 11. Explainability
+Not applicable without a fitted model. SHAP is not used.
+
+## 12. Results
+Pending.
+
+## 13. Discussion
+Pending.
+
+## 14. Limitations
+Uneven reporting; positional uncertainty; small sample; ~5 km rainfall cells; daily values disaggregated from pentads;
+possible mismatch between local event date and the product's day; unrecorded floods in reference years.
+
+## 15. Conclusion
+Pending.
+
+## 16. References
+- Climate Hazards Center (2026). The Climate Hazards Center Infrared Precipitation with Stations, Version 3. *Scientific Data*, 13, 718. doi:10.1038/s41597-026-07096-4 *(complete author list to be added)*
+- Johnson, R. M., et al. (2025). 'HiFlo-DAT': A flood hazard event-disaster database for the Kullu District, Himachal Pradesh, Indian Himalaya. *IJDRR*, 120, 105336. doi:10.1016/j.ijdrr.2025.105336
+- Sharma, P., & Sharma, S. (2026). Flood risk follows valleys, not grids. Preprint, arXiv:2603.15681.
