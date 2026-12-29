@@ -70,3 +70,8 @@
   1. Merge `research-continuation` into `main` after PR review.
   2. Complete terrain/DEM (`EPSG:32644`) and Kullu–Manali catchment-boundary alignment.
   3. Confirm independent flood-inundation label coverage before running Phase 3 LightGBM baselines.
+### Phase 3 Gate Staging & MCDWD_L3 Audit (2026-12-29)
+- **DEM:** Staged `data/raw/cop30_kullu_manali_raw.tif` and reprojected to `data/raw/kullu_manali_dem_32644.tif` (`EPSG:32644`, 1 band, `2520x3600`); QA executed via `experiments/src/terrain_qa.py`.
+- **Boundary:** Provisional bounding-box GeoJSON staged at `data/raw/kullu_catchment.geojson` (placeholder; swap for clipped HydroBASINS before basin-true claims).
+- **Labels / Gate:** Staged `data/raw/kullu_flood_labels_mcdwd.hdf` (`MCDWD_L3.A2023190.h25v05.061.2025278232336.hdf`, 11,240,253 bytes) with `data/raw/kullu_flood_labels_mcdwd.provenance.md`. `scripts/check_phase3_gate.py` reports `READY` and `pytest` passes (`9 passed`).
+- **Open Caveats:** Reconcile `terrain_qa.py` reporting `EPSG:32643` vs. `EPSG:32644`; treat MODIS `MCDWD_L3` as gate/audit evidence rather than verified pixel-level ground truth for binary classification; confirm Earthdata token rotation/revocation.

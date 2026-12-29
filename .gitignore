@@ -18,3 +18,5 @@ __pycache__/
 experiments/outputs/
 results/
 .pytest_cache/
+
+outputs/
