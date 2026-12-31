@@ -1,0 +1,18 @@
+{
+  "status": "PARTIAL_BLOCKED_FOR_BINARY_CLASSIFICATION",
+  "event_catalog_rows": 24,
+  "unique_event_dates": 19,
+  "pixel_inundation_layers": [
+    {
+      "file": "data/raw/kullu_flood_labels_mcdwd.hdf",
+      "product": "MODIS MCDWD_L3 (h25v05, DOY 190, 2023)",
+      "role": "gate_audit_only",
+      "usable_as_verified_binary_ground_truth": false,
+      "reason": "Single coarse-resolution granule with cloud/terrain-shadow caveats; lacks multi-event verified negatives."
+    }
+  ],
+  "required_for_full_empirical_completion": [
+    "Event-matched inundation vectors/rasters (e.g., Sentinel-1 SAR, Copernicus EMS, NRSC Bhuvan, or verified GFD footprints) with QA/cloud/shadow masks",
+    "Explicit non-flood / absence sampling rules separated from event-catalog coordinates"
+  ]
+}
