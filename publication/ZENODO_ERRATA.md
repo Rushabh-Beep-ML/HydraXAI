@@ -8,3 +8,8 @@
   - Labels: `MCDWD_L3` (`kullu_flood_labels_mcdwd.hdf` + provenance sidecar) serves as Phase 3 gate/provenance evidence, not verified binary ground truth.
   - Cohorts: Reporting remains bounded to pre-registered `ALL_24`, `FF_ONLY`, and `FF_NO_U` summaries.
 - **Archived Release DOI (`v0.3.0-phase3-qa`):** `10.5281/zenodo.25765557` (https://doi.org/10.5281/zenodo.25765557)
+
+## Phase 4 PoC Audit Note (`phase4-empirical-poc`)
+- **Status:** Feasibility/sensitivity run only; no independent binary flood ground truth (`MCDWD_L3` remains gate-only).
+- **Leakage Warning:** `phase4_poc_metrics.json` (`ROC-AUC=1.0`, `PR-AUC=1.0`, `Brier=0.000225`) exhibits tautological target leakage from `percentile` and must NOT be cited as flood-prediction skill.
+- **Hydrology Caveat:** `whitebox`, `pysheds`, and `richdem` were absent in `.venv`; `twi_slope_proxy_poc.tif` is a slope-based proxy, not D8/TCA wetness.
