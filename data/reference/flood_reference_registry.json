@@ -14,5 +14,9 @@
   "required_for_full_empirical_completion": [
     "Event-matched inundation vectors/rasters (e.g., Sentinel-1 SAR, Copernicus EMS, NRSC Bhuvan, or verified GFD footprints) with QA/cloud/shadow masks",
     "Explicit non-flood / absence sampling rules separated from event-catalog coordinates"
-  ]
+  ],
+  "event_reference_table": "data/reference/event_reference_table.csv",
+  "reference_cv_summary": "outputs/phase4_reference_labels/reference_cv_summary.json",
+  "independent_inundation_polygon_verified": false,
+  "blocker_1_status": "EVENT_REFERENCE_BUILT_POLYGON_UNAVAILABLE_EXTERNALLY"
 }
