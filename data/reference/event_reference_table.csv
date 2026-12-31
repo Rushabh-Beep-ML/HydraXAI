@@ -1,0 +1,25 @@
+event_id,date,latitude,longitude,positional_accuracy,process_code,subdistrict,date_norm,label_tier,is_pixel_polygon_verified,source_note
+93,2000-08-21,32.026385,77.34959,G,FF,Kullu,2000-08-21,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+94,2001-06-12,31.884937,77.153741,G,FF,Kullu,2001-06-12,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+97,2003-07-16,31.874889,77.332798,S,FF,Kullu,2003-07-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+98,2003-07-24,32.27205,77.183656,S,FF,Manali,2003-07-24,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+99,2003-08-07,32.323001,77.149517,S,FF,Manali,2003-08-07,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+101,2004-08-08,31.995807,77.448293,S,FF,Kullu,2004-08-08,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+107,2010-08-23,31.979822,77.135871,S,FF,Kullu,2010-08-23,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+108,2011-07-21,32.342655,77.136728,S,FF,Manali,2011-07-21,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+109,2011-08-16,32.058827,77.134856,G,FU,Kullu,2011-08-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+110,2011-08-16,32.212825,77.187293,S,FF,Manali,2011-08-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+111,2012-08-03,32.353175,77.128044,G,FF,Manali,2012-08-03,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+113,2015-07-16,31.885391,77.337003,S,FF,Kullu,2015-07-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+114,2015-07-16,32.026754,77.366163,S,FF,Kullu,2015-07-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+115,2015-07-16,32.119601,77.167443,S,FF,Kullu,2015-07-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+116,2017-07-25,32.351171,77.13058,G,FF,Manali,2017-07-25,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+117,2018-07-02,32.310391,77.158178,S,FF,Manali,2018-07-02,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+118,2018-07-18,32.172623,77.179627,S,FF,Manali,2018-07-18,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+119,2018-07-26,32.028285,77.352347,G,FF,Kullu,2018-07-26,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+120,2018-07-26,32.119601,77.167443,S,FF,Kullu,2018-07-26,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+123,2018-09-23,31.962323,77.115693,G,RF,Kullu,2018-09-23,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+125,2018-09-23,31.89851,77.148252,U,FF,Kullu,2018-09-23,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+126,2019-08-07,32.120295,77.147656,S,FF,Manali,2019-08-07,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+127,2019-08-16,31.963965,77.115858,S,RF,Kullu,2019-08-16,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule
+128,2020-07-11,32.217764,77.191933,S,FF,Manali,2020-07-11,event_catalog_verified_date,False,events_exact_date.csv cross-referenced against MCDWD_L3 gate-only granule

@@ -1,0 +1,54 @@
+{
+  "status": "PARTIAL_BLOCKED_FOR_BINARY_CLASSIFICATION",
+  "event_catalog_rows": 24,
+  "unique_event_dates": 19,
+  "pixel_inundation_layers": [
+    {
+      "file": "data/raw/kullu_flood_labels_mcdwd.hdf",
+      "product": "MODIS MCDWD_L3 (h25v05, DOY 190, 2023)",
+      "role": "gate_audit_only",
+      "usable_as_verified_binary_ground_truth": false,
+      "reason": "Single coarse-resolution granule with cloud/terrain-shadow caveats; lacks multi-event verified negatives."
+    }
+  ],
+  "required_for_full_empirical_completion": [
+    "Event-matched inundation vectors/rasters (e.g., Sentinel-1 SAR, Copernicus EMS, NRSC Bhuvan, or verified GFD footprints) with QA/cloud/shadow masks",
+    "Explicit non-flood / absence sampling rules separated from event-catalog coordinates"
+  ],
+  "event_reference_table": "data/reference/event_reference_table.csv",
+  "reference_cv_summary": "outputs/phase4_reference_labels/reference_cv_summary.json",
+  "independent_inundation_polygon_verified": false,
+  "blocker_1_status": "SINGLE_EVENT_SAR_QA_AUDITED_MULTI_EVENT_PENDING",
+  "external_sar_candidate": {
+    "repo_archive": "SAR-Flood-Inundation-Mapping-and-Road-Vulnerability-main.zip",
+    "primary_mask": "Flood_Mask_kullu_2023_10m-2.tif",
+    "aligned_labels_tif": "outputs/phase4_reference_labels/sar_labels_32643_dem_grid.tif",
+    "manifest": "data/reference/s1_kullu_2023_candidate_manifest.json",
+    "audit_summary": "outputs/phase4_reference_labels/sar_label_alignment_summary.json",
+    "crs": "EPSG:32643",
+    "acquisition_window": "2023-06-25 to 2023-07-19 (Sentinel-1 IW GRDH DESCENDING)",
+    "source_caveat": "Upstream GEE pipeline applied slope and permanent-water masking; treat as external SAR candidate until layover/shadow QA is verified.",
+    "qa_clean_labels_tif": "outputs\\phase4_reference_labels\\sar_labels_32643_qa_clean.tif",
+    "jrc_permanent_water_file": "occurrence_70E_40N_v1_5_2024.tif",
+    "jrc_permanent_water_sha256": "5320246c8a0694d6a811bd847474dd1ebb8527efd0c2cfacd1e4bdae017125e6",
+    "layover_shadow_removed_pct": 2.76,
+    "jrc_perm_water_removed_pct": 0.12,
+    "qa_clean_cv_full": {
+      "roc_auc": 0.9141,
+      "pr_auc": 0.8493,
+      "f1_at_0_5": 0.7824,
+      "iou_at_0_5": 0.6426,
+      "brier": 0.0784,
+      "prior_brier": 0.1875
+    },
+    "qa_clean_cv_no_slope": {
+      "roc_auc": 0.6365,
+      "pr_auc": 0.4109,
+      "f1_at_0_5": 0.2872,
+      "iou_at_0_5": 0.1677,
+      "brier": 0.185,
+      "prior_brier": 0.1875
+    }
+  },
+  "single_event_sar_qa_audited": true
+}
