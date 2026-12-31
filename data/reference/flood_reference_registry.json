@@ -50,5 +50,22 @@
       "prior_brier": 0.1875
     }
   },
-  "single_event_sar_qa_audited": true
+  "single_event_sar_qa_audited": true,
+  "hydrological_hand_conditioned": true,
+  "phase5_hydrology_audit": {
+    "engine": "WhiteboxTools (Wang & Liu fill + D8 flow accumulation)",
+    "hand_m_median_pos_vs_neg": [
+      13.89,
+      336.36
+    ],
+    "twi_true_median_pos_vs_neg": [
+      6.84,
+      5.48
+    ],
+    "hand_only_zero_slope_lgbm_roc_auc": 0.8705,
+    "hand_twi_elev_lgbm_roc_auc": 0.8948,
+    "full_hydro_slope_lgbm_roc_auc": 0.9368,
+    "shap_rank_stability_spearman_rho": 1.0,
+    "audit_json_sha256": "62314c4f3f24f382b1e4f5c23098efea5f8f79753d46294e89923f4b6183a8d6"
+  }
 }

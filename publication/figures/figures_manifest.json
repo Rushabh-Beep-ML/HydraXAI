@@ -6,12 +6,12 @@
   },
   "fig2_models_calibration.png": {
     "path": "publication/figures/fig2_models_calibration.png",
-    "bytes": 520310,
-    "sha256": "8bb1ec1d5889f57e3fe13f266e51a2b1458c417272cf9b8bf9b6921542f9d914"
+    "bytes": 642108,
+    "sha256": "66f0e2ea627b873f9e51ddc660bd783448db0ec5c5b748fcec91c9f4a9157118"
   },
   "fig3_grounded_xai_stability.png": {
     "path": "publication/figures/fig3_grounded_xai_stability.png",
-    "bytes": 252395,
-    "sha256": "181755169ef8caa6d679c3b2fd3a502c2dfb979922ff9de5c74f158c37c1a8da"
+    "bytes": 241505,
+    "sha256": "6949ef21f86915c766642f5a9f1ce17e604b9ed6bf94075cf755e7edfea91e11"
   }
 }
