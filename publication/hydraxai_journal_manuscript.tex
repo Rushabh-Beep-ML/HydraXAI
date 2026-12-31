@@ -1,0 +1,54 @@
+﻿\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+\title{\textbf{HydraXAI: A Fail-Closed Hydrological Benchmark and Explainability Audit for Himalayan Flash-Flood Mapping in the Kullu--Manali Corridor}}
+\author{Rushabh Ahire$^{1,*}$ \\ \small $^{1}$[Department, University, City, Country] \\ \small $^*$Corresponding author: \texttt{[email@institution.edu]} \quad | \quad Release: \texttt{v1.0.0-thesis-final}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Machine learning and explainable AI (XAI) models applied to Himalayan flash-flood mapping frequently report near-perfect discrimination without auditing target leakage, radar terrain occlusion, or upstream label-filtering circularity. We present \textbf{HydraXAI}, a fail-closed empirical benchmark and hydrological XAI audit over the Kullu--Manali (Beas River) corridor (\texttt{EPSG:32643}). Separating CHIRPS v3.0 event-catalog controls ($n=120$, 12 yearly Leave-One-Group-Out folds) from pixel-level inundation labels, we document a tautological negative control (\texttt{percentile >= 90}, ROC-AUC $= 1.000$) and a leakage-free event-process control (LightGBM ROC-AUC $= 0.959$ vs.\ Logistic Regression $0.759$; TreeSHAP $\bar{\rho} = 0.806$). For spatial auditing, local Sentinel-1 descending layover/shadow masking ($2.76\%$ removed) and JRC Global Surface Water v1.5 permanent-water filtering ($0.12\%$ removed) clean a July 2023 SAR candidate with a $\sim$300~m negative buffer. Using WhiteboxTools (Wang \& Liu depression filling and D8 flow accumulation at $29.38$~m resolution, $1~\text{km}^2$ stream threshold), true Height Above Nearest Drainage (HAND) exhibits a $24.2\times$ vertical separation ($13.89$~m flooded vs.\ $336.36$~m hillslopes). In 5-block spatial cross-validation ($100{,}000$ finite pixels), zero-slope HAND alone recovers LightGBM ROC-AUC $= 0.8705$ (PR-AUC $= 0.7663$, Brier $= 0.1007$, ECE $= 0.0057$) over raw elevation ($0.6365$), decisively beating Logistic Regression (PR-AUC $= 0.6178$). Combining \texttt{hand\_m + twi\_true + elev\_m} reaches ROC-AUC $= 0.8948$ with invariant out-of-fold TreeSHAP rank stability ($\bar{\rho} = 1.000$, led by \texttt{hand\_m}), whereas re-introducing \texttt{slope\_deg} ($0.9368$, IoU $= 0.7043$) shifts top attribution to \texttt{slope\_deg}, quantitatively isolating $+0.042$ residual upstream GEE slope-mask circularity.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Himalayan flash floods; Height Above Nearest Drainage (HAND); TreeSHAP; Sentinel-1 SAR QA; spatial cross-validation; fail-closed benchmarking.
+
+\section{Introduction}
+Steep Himalayan river corridors such as Kullu--Manali present severe physical and statistical challenges for data-driven flash-flood mapping: extreme relief induces Sentinel-1 radar layover and shadow, coarse $0.05^\circ$ CHIRPS grids smooth orographic rainfall gradients, and public discharge telemetry is sparse. HydraXAI addresses target leakage, radar occlusion, and upstream Google Earth Engine (GEE) slope-mask circularity through a fail-closed, reproducible benchmark archived at \texttt{v1.0.0-thesis-final}.
+
+\section{Methodology and Hydrological Conditioning}
+Using a conditioned Copernicus GLO-30 DEM (\texttt{EPSG:32643}, $29.38$~m), we applied local Sentinel-1 descending layover/shadow masking ($37.8^\circ$ incidence, $282.0^\circ$ look azimuth; $764$ positives removed, $2.76\%$) and JRC Global Surface Water v1.5 permanent-water filtering ($\ge 80\%$ occurrence; $33$ positives removed, $0.12\%$), yielding $26{,}845$ QA-clean positives and $5{,}099{,}878$ $\sim$300~m-buffered negatives. True HAND and specific-contributing-area D8 TWI were derived via WhiteboxTools (Wang \& Liu fill, $1~\text{km}^2$ / $1{,}159$-cell threshold), yielding median HAND of $13.89$~m (IQR $3.91$--$57.15$~m) on flooded pixels vs.\ $336.36$~m (IQR $165.90$--$555.81$~m) on buffered negatives and median TWI of $6.84$ vs.\ $5.48$.
+
+\section{Empirical Results}
+\begin{table}[h]
+\centering
+\caption{5-block spatial cross-validation benchmark on $100{,}000$ finite pixels (constant-prior Brier $= 0.1875$).}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Feature Set} & \textbf{Model} & \textbf{OOF ROC-AUC} & \textbf{OOF PR-AUC} & \textbf{F1 / IoU} & \textbf{Brier (ECE)} & \textbf{Fold ROC $\pm$ SD} \\
+\midrule
+\texttt{elev\_m} only (Phase 4) & LightGBM & 0.6365 & 0.4109 & 0.287 / 0.168 & 0.1850 (---) & --- \\
+\texttt{hand\_m} only (Zero-Slope) & LightGBM & \textbf{0.8705} & \textbf{0.7663} & \textbf{0.732 / 0.577} & \textbf{0.1007 (0.0057)} & $0.8570 \pm 0.0479$ \\
+\texttt{hand\_m} only (Zero-Slope) & LogReg & 0.8392 & 0.6178 & 0.508 / 0.340 & 0.1331 (0.0802) & $0.8424 \pm 0.0638$ \\
+\texttt{hand\_m + twi\_true + elev\_m} & LightGBM & \textbf{0.8948} & \textbf{0.7862} & \textbf{0.700 / 0.539} & \textbf{0.0991 (0.0357)} & $0.8851 \pm 0.0329$ \\
+\texttt{hand\_m + twi\_true + elev\_m} & LogReg & 0.8452 & 0.6482 & 0.525 / 0.356 & 0.1282 (0.0529) & $0.8298 \pm 0.0639$ \\
+Full Hydro + \texttt{slope\_deg} & LightGBM & \textbf{0.9368} & \textbf{0.8884} & \textbf{0.827 / 0.704} & \textbf{0.0654 (0.0121)} & $0.9297 \pm 0.0340$ \\
+Full Hydro + \texttt{slope\_deg} & LogReg & 0.9031 & 0.8531 & 0.818 / 0.692 & 0.0789 (0.0478) & $0.8819 \pm 0.0691$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Grounded TreeSHAP, Limitations and Conclusion}
+Out-of-fold TreeSHAP achieved invariant rank stability ($\bar{\rho} = 1.000$, $\min \rho = 1.000$) across all 10 spatial-block pairs, led by \texttt{hand\_m} ($1.421 \pm 0.223$) in the hydro-conditioned model and shifting to \texttt{slope\_deg} ($1.651 \pm 0.266$) when slope is re-introduced. TreeSHAP attributions are strictly associative and non-causal. Because spatial labels come from a single July 2023 storm, \texttt{independent\_inundation\_polygon\_verified} remains \texttt{false}; multi-storm temporal transfer (e.g., September 2018 Beas flood from raw Sentinel-1 GRD) is scoped to future thesis chapters.
+
+\bibliographystyle{plainnat}
+\bibliography{hydraxai}
+\end{document}
+

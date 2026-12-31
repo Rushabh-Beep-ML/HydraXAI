@@ -1,22 +1,26 @@
-cff-version: 1.2.0
-title: "HydraXAI"
-version: "0.1.1"
+﻿cff-version: 1.2.0
+title: "HydraXAI: A Fail-Closed Hydrological Benchmark and Explainability Audit for Himalayan Flash-Flood Mapping"
+message: "If you use HydraXAI in your research, please cite it using the metadata below."
 type: software
-license: "MIT"
-
-message: "If you use HydraXAI in your research, please cite it as software."
-
 authors:
   - family-names: "Ahire"
     given-names: "Rushabh"
-
-keywords:
-  - artificial intelligence
-  - machine learning
-  - explainable AI
-  - geospatial analysis
-  - environmental intelligence
-
-abstract: "HydraXAI is a research-oriented intelligence framework for data-driven environmental and geospatial analysis using machine learning, explainable AI, and structured experimental workflows."
-
 repository-code: "https://github.com/Rushabh-Beep-ML/HydraXAI"
+version: "1.0.0-thesis-final"
+date-released: "2027-01-01"
+doi: "10.5281/zenodo.25765557"
+license: MIT
+keywords:
+  - flash-flood-mapping
+  - himalaya
+  - hand
+  - explainable AI
+  - treeshap
+  - geospatial analysis
+  - hydrological-benchmark
+abstract: >-
+  HydraXAI is a fail-closed empirical benchmark and hydrological explainability audit for
+  Himalayan flash-flood mapping in the Kullu-Manali corridor (EPSG:32643), combining local
+  Sentinel-1 layover/shadow and JRC v1.5 permanent-water QA, WhiteboxTools HAND and true D8
+  TWI conditioning, linear baselines, 5-bin calibration (ECE), and invariant out-of-fold
+  TreeSHAP stability audits.
