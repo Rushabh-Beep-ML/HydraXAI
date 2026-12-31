@@ -18,3 +18,8 @@
 - **Scope:** Sensitivity control only (`target_proxy = antecedent_30d_mm >= median`; no verified binary flood ground truth; `MCDWD_L3` remains gate-only).
 - **Metrics (12 LOGO folds, n=120):** LightGBM `ROC-AUC = 0.701`, `PR-AUC = 0.657`, `Brier = 0.263` vs. prior baseline `Brier = 0.250` (ranking signal without calibration gain over prior).
 - **Feature Audit Note:** `event_id` appeared in the 6-feature control matrix (#3 by mean |SHAP|) and should be excluded in any final ablation; basin-level terrain summaries were constant/excluded in this run.
+
+## External SAR Candidate Spatial-Block Evaluation (`d486203` + `sar_spatial_block_cv.json`)
+- **Source:** `Flood_Mask_kullu_2023_10m-2.tif` (Sentinel-1 IW GRDH DESCENDING, 2023-06-25 to 2023-07-19), aligned to `EPSG:32643` DEM grid with ~300 m anti-leakage buffer (`27,639` pos / `5,432,183` neg / `4,840,608` ignored).
+- **5-Block Spatial CV (100k stratified sample):** `ROC-AUC = 0.904`, `PR-AUC = 0.826`, `F1@0.5 = 0.758`, `IoU@0.5 = 0.611`, `Brier = 0.086` vs. `prior_brier = 0.188`.
+- **Provenance Guardrail:** `independent_inundation_polygon_verified` remains `false` pending layover/shadow QA; upstream GEE mask included slope and permanent-water filtering, so `slope_deg`/`twi_proxy` metrics are diagnostic.
