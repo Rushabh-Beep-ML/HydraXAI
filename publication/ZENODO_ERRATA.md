@@ -13,3 +13,8 @@
 - **Status:** Feasibility/sensitivity run only; no independent binary flood ground truth (`MCDWD_L3` remains gate-only).
 - **Leakage Warning:** `phase4_poc_metrics.json` (`ROC-AUC=1.0`, `PR-AUC=1.0`, `Brier=0.000225`) exhibits tautological target leakage from `percentile` and must NOT be cited as flood-prediction skill.
 - **Hydrology Caveat:** `whitebox`, `pysheds`, and `richdem` were absent in `.venv`; `twi_slope_proxy_poc.tif` is a slope-based proxy, not D8/TCA wetness.
+
+## Leakage-Free Sensitivity Control (`outputs/phase4_leakage_free`)
+- **Scope:** Sensitivity control only (`target_proxy = antecedent_30d_mm >= median`; no verified binary flood ground truth; `MCDWD_L3` remains gate-only).
+- **Metrics (12 LOGO folds, n=120):** LightGBM `ROC-AUC = 0.701`, `PR-AUC = 0.657`, `Brier = 0.263` vs. prior baseline `Brier = 0.250` (ranking signal without calibration gain over prior).
+- **Feature Audit Note:** `event_id` appeared in the 6-feature control matrix (#3 by mean |SHAP|) and should be excluded in any final ablation; basin-level terrain summaries were constant/excluded in this run.
